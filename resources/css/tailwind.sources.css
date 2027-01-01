@@ -15,6 +15,7 @@
 @source '../../packages/sites/resources/views/**/*.blade.php';
 @source '../../packages/uptime/resources/views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../vendor/laravel/jetstream/**/*.blade.php';
-@source '../../vendor/ramonrietdijk/livewire-tables/resources/**/*.blade.php';
+@source '../../vendor/laravel/jetstream/resources/views/**/*.blade.php';
+@source '../../vendor/laravel/jetstream/stubs/livewire/resources/views/**/*.blade.php';
+@source '../../vendor/ramonrietdijk/livewire-tables/resources/views/**/*.blade.php';
 @source '../views/**/*.blade.php';
