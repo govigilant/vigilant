@@ -58,7 +58,7 @@ class ExternalOutpostMiddlewareTest extends TestCase
 
     public function test_it_allows_public_ip_when_external_outposts_enabled(): void
     {
-        config(['uptime.allow_external_outposts' => true]);
+        config(['uptime.allow_external_outposts' => true, 'uptime.outpost_secret' => 'custom-secret']);
 
         $middleware = new ExternalOutpostMiddleware;
         $request = Request::create('/test', 'GET');
@@ -74,7 +74,7 @@ class ExternalOutpostMiddlewareTest extends TestCase
 
     public function test_it_allows_private_ip_when_external_outposts_enabled(): void
     {
-        config(['uptime.allow_external_outposts' => true]);
+        config(['uptime.allow_external_outposts' => true, 'uptime.outpost_secret' => 'custom-secret']);
 
         $middleware = new ExternalOutpostMiddleware;
         $request = Request::create('/test', 'GET');
@@ -138,7 +138,7 @@ class ExternalOutpostMiddlewareTest extends TestCase
 
     public function test_it_allows_ipv6_public_address_when_external_outposts_enabled(): void
     {
-        config(['uptime.allow_external_outposts' => true]);
+        config(['uptime.allow_external_outposts' => true, 'uptime.outpost_secret' => 'custom-secret']);
 
         $middleware = new ExternalOutpostMiddleware;
         $request = Request::create('/test', 'GET');
@@ -150,5 +150,36 @@ class ExternalOutpostMiddlewareTest extends TestCase
 
         $this->assertEquals(200, $response->getStatusCode());
         $this->assertEquals(['success' => true], $response->getData(true));
+    }
+
+    public function test_it_denies_public_ip_with_default_secret_when_external_outposts_enabled(): void
+    {
+        config(['uptime.allow_external_outposts' => true, 'uptime.outpost_secret' => 'outpost-secret']);
+
+        $middleware = new ExternalOutpostMiddleware;
+        $request = Request::create('/test', 'GET');
+        $request->server->set('REMOTE_ADDR', '8.8.8.8');
+
+        $response = $middleware->handle($request, function ($req) {
+            return response()->json(['success' => true]);
+        });
+
+        $this->assertEquals(403, $response->getStatusCode());
+        $this->assertEquals(['message' => 'External outposts require a non-default outpost secret.'], $response->getData(true));
+    }
+
+    public function test_it_allows_private_ip_with_default_secret_when_external_outposts_enabled(): void
+    {
+        config(['uptime.allow_external_outposts' => true, 'uptime.outpost_secret' => 'outpost-secret']);
+
+        $middleware = new ExternalOutpostMiddleware;
+        $request = Request::create('/test', 'GET');
+        $request->server->set('REMOTE_ADDR', '172.18.0.5');
+
+        $response = $middleware->handle($request, function ($req) {
+            return response()->json(['success' => true]);
+        });
+
+        $this->assertEquals(200, $response->getStatusCode());
     }
 }
