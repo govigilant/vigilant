@@ -91,7 +91,8 @@ services:
         restart: always
         environment:
             - VIGILANT_URL=http://app:8000
-            - OUTPOST_SECRET=outpost-secret
+            # Read from .env, so it matches the app
+            - OUTPOST_SECRET=${UPTIME_OUTPOST_SECRET:-outpost-secret}
         depends_on:
             app:
                 condition: service_healthy

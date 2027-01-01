@@ -130,16 +130,18 @@ class CheckMetric
         int $minBoundary,
         ?int $maxBoundary
     ): ?Metric {
-        if ($currentMetric->created_at === null) {
+        $currentCreatedAt = $currentMetric->created_at;
+
+        if ($currentCreatedAt === null) {
             return null;
         }
 
-        return $historicalMetrics->first(function (Metric $metric) use ($currentMetric, $minBoundary, $maxBoundary) {
+        return $historicalMetrics->first(function (Metric $metric) use ($currentMetric, $currentCreatedAt, $minBoundary, $maxBoundary) {
             if ($metric->is($currentMetric) || $metric->created_at === null) {
                 return false;
             }
 
-            $difference = $currentMetric->created_at->diffInMinutes($metric->created_at, true);
+            $difference = $currentCreatedAt->diffInMinutes($metric->created_at, true);
 
             if ($difference < $minBoundary) {
                 return false;

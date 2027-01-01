@@ -16,5 +16,7 @@ return [
     ],
 
     'allow_external_outposts' => env('UPTIME_ALLOW_EXTERNAL_OUTPOSTS', false),
-    'outpost_secret' => env('UPTIME_OUTPOST_SECRET', 'outpost-secret'),
+    // Shared with every outpost: they send it to register, Vigilant sends it with each check.
+    // The default only suits the bundled outpost, external outposts are refused while it is in use.
+    'outpost_secret' => env('UPTIME_OUTPOST_SECRET') ?: 'outpost-secret',
 ];
