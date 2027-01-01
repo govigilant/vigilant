@@ -13,7 +13,9 @@ class Endpoint extends Checker
 {
     public function check(Healthcheck $healthcheck): int
     {
-        throw_if($healthcheck->endpoint === null, InvalidArgumentException::class, 'Healthcheck endpoint is not defined');
+        $endpoint = $healthcheck->endpoint;
+
+        throw_if($endpoint === null, InvalidArgumentException::class, 'Healthcheck endpoint is not defined');
 
         $timeout = config('healthchecks.http_timeout', 10);
         $runId = $this->generateRunId($healthcheck);
@@ -21,10 +23,10 @@ class Endpoint extends Checker
         try {
             $response = $this->performHttpCall(
                 $healthcheck,
-                function (PendingRequest $request) use ($timeout, $healthcheck): Response {
+                function (PendingRequest $request) use ($timeout, $endpoint): Response {
                     return $request
                         ->timeout($timeout)
-                        ->get($healthcheck->endpoint);
+                        ->get($endpoint);
                 }
             );
 

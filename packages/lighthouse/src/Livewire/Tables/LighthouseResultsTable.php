@@ -63,8 +63,8 @@ class LighthouseResultsTable extends BaseTable
         $percentage = round($value * 100);
 
         $color = match (true) {
-            $percentage > 60 => 'text-orange-light',
             $percentage > 80 => 'text-green-light',
+            $percentage > 60 => 'text-orange-light',
             default => 'text-red-light'
         };
 

@@ -8,9 +8,10 @@ class OutpostAuthMiddleware
 {
     public function handle(Request $request, \Closure $next): mixed
     {
-        $token = $request->header('X-Outpost-Token');
+        $secret = config('uptime.outpost_secret');
+        $token = $request->bearerToken();
 
-        if ($token !== config('uptime.outpost_token')) {
+        if (! is_string($secret) || $secret === '' || ! is_string($token) || ! hash_equals($secret, $token)) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
